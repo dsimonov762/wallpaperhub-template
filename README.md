@@ -193,7 +193,7 @@ sequenceDiagram
 
 ### 4.2 Avatar change and denormalization
 
-`PUT /users/me/avatar {assetId}` first verifies the asset with media-service (REST `GET /media/{id}` with the caller's own token forwarded, so media applies its owner check): it must exist, belong to the caller, have purpose `AVATAR` (`BANNER` for the banner) and not be `REJECTED`, otherwise `404 media.asset-not-found`, `403 media.asset-not-owned` or `409 media.asset-purpose-mismatch` / `media.asset-rejected`; with media-service down the answer is `503` and nothing changes. Then it updates the profile and writes a `profile-updated` outbox event in the same transaction. Catalog consumes it and updates the denormalized author snapshot across many wallpapers with a Mongo `bulkWrite`.
+`PUT /users/me/avatar {assetId}` first verifies the asset with media-service (REST `GET /media/{id}` with the caller's own token forwarded, so media applies its owner check): it must exist, belong to the caller, have purpose `AVATAR` (`BANNER` for the banner) and not be `REJECTED`, otherwise `404 media.asset-not-found`, `403 media.asset-not-owned` or `409 media.asset-purpose-mismatch` / `media.asset-rejected`; with media-service down the answer is `503` and nothing changes. Then it updates the profile (the asset id and the URL of the largest variant, `avatar_url`, which is `NULL` while media still processes the asset) and writes a `profile-updated` outbox event in the same transaction. Catalog consumes it and updates the denormalized author snapshot across many wallpapers with a Mongo `bulkWrite`.
 
 ### 4.3 Transactional outbox (account-service)
 
@@ -432,7 +432,7 @@ Example schema:
 
 | Table | Key columns |
 |---|---|
-| `users` | `id` (uuid = Keycloak `sub`), `username`, `email`, `display_name`, `bio`, `locale`, `avatar_asset_id`, `banner_asset_id`, `status`, `deleted_at`, `created_at`, `updated_at`, `version` |
+| `users` | `id` (uuid = Keycloak `sub`), `username`, `email`, `display_name`, `bio`, `locale`, `avatar_asset_id`, `avatar_url`, `banner_asset_id`, `banner_url`, `status`, `deleted_at`, `created_at`, `updated_at`, `version` |
 | `outbox_event` | `id` (bigserial), `event_id` (uuid), `aggregate_type`, `aggregate_id`, `event_type`, `topic`, `payload` (jsonb), `headers` (jsonb), `created_at`, `published_at`, `attempts` |
 | `audit_log` | `id`, `actor_id`, `action`, `entity_type`, `entity_id`, `before` (jsonb), `after` (jsonb), `trace_id`, `created_at` |
 
