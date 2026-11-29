@@ -5,7 +5,7 @@ no service reads or writes another service's database, and nothing here has a fo
 
 | Store | Service | Files |
 |---|---|---|
-| PostgreSQL | account | `postgres/account/V1__init.sql` |
+| PostgreSQL | account | `postgres/account/V1__init.sql`, `V2__image_urls.sql` |
 | PostgreSQL | media | `postgres/media/V1__init.sql` |
 | MongoDB | catalog | `mongo/catalog.json` (source of truth), `mongo/init.js` (generated), `mongo/build-init.mjs` |
 | Elasticsearch | catalog | `elasticsearch/wallpapers-v1.json`, `elasticsearch/queries/*.json`, `elasticsearch/create-index.sh` |
@@ -55,7 +55,8 @@ alias `wallpapers`.
 - **account**: `users.id` equals the Keycloak `sub`. Soft-deleted users keep their username and email until purged, so
   nobody can take over a name while other services may still reference it. `outbox_event` has a partial index for the
   relay query of README 4.3 and an optional `LISTEN/NOTIFY` trigger; polling stays the safety net.
-  `audit_log` is append-only.
+  `audit_log` is append-only. `users.avatar_url` and `banner_url` (V2) hold the public URL of the image, read from media-service
+  when the asset is verified (README 4.2); they are NULL while media is still processing the asset.
 - **media**: the state machine is enforced by constraints: `READY` needs width, height and sha256, and `reject_reason`
   is set exactly when the status is `REJECTED`. `phash` is a `bit(64)`, so near-duplicates are found without extensions:
   `WHERE bit_count(phash # $1::bit(64)) <= 6`. That is a scan; fine for a reference project, replace it with a BK-tree
