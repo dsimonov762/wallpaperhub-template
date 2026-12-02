@@ -6,7 +6,7 @@ no service reads or writes another service's database, and nothing here has a fo
 | Store | Service | Files |
 |---|---|---|
 | PostgreSQL | account | `postgres/account/V1__init.sql`, `V2__image_urls.sql` |
-| PostgreSQL | media | `postgres/media/V1__init.sql` |
+| PostgreSQL | media | `postgres/media/V1__init.sql`, `V2__audit.sql` |
 | MongoDB | catalog | `mongo/catalog.json` (source of truth), `mongo/init.js` (generated), `mongo/build-init.mjs` |
 | Elasticsearch | catalog | `elasticsearch/wallpapers-v1.json`, `elasticsearch/queries/*.json`, `elasticsearch/create-index.sh` |
 | Redis | gateway, account, media, catalog, notification | `redis/keys.yaml` |
@@ -61,6 +61,11 @@ alias `wallpapers`.
   is set exactly when the status is `REJECTED`. `phash` is a `bit(64)`, so near-duplicates are found without extensions:
   `WHERE bit_count(phash # $1::bit(64)) <= 6`. That is a scan; fine for a reference project, replace it with a BK-tree
   or vector index if it ever matters.
+  `audit_log` (V2) is written by a trigger on `media_asset` (README 11: media audits in the database): `ASSET_CREATED`,
+  `ASSET_READY`, `ASSET_REJECTED`, `ASSET_UPDATED` (only the changed columns; a write that changes only `updated_at` and `version`
+  writes nothing) and `ASSET_DELETED`. The trigger knows the row, not the caller: a service sets the actor and the trace id for the
+  transaction with `SELECT set_config('app.actor_id', '<uuid>', true), set_config('app.trace_id', '<32 hex>', true)`; without them both are NULL,
+  which is what a system action (the pipeline, the sweeps, a seed load) looks like. A value of the wrong shape is ignored, never an error.
 - `media_asset.created_by` from README 6.2's "every table carries ... created_by" is left out on purpose: `owner_id`
   is the creator of every row.
 
