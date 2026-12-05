@@ -298,7 +298,29 @@ if sorted(realm["supportedLocales"]) != sorted(langs):
 else:
     print("Keycloak supportedLocales == bundle languages:", realm["supportedLocales"])
 
-# ---- cross-check 5: the account.proto User.locale comment and i18n README agree on the locale set
+# ---- cross-check 5: account-svc calls the Keycloak admin API, which since Keycloak 26.8.2 answers 401 to a token without the
+# audience of the built-in kc-admin-api client scope; the scope must be a default scope of that client (and the standard ones are
+# listed too, because an explicit list replaces the realm defaults, and "roles" is what puts the realm-management roles in the token)
+account_svc = next((c for c in realm["clients"] if c["clientId"] == "account-svc"), None)
+if account_svc is None:
+    err("realm has no account-svc client")
+else:
+    scopes = set(account_svc.get("defaultClientScopes") or [])
+    missing = {"kc-admin-api", "roles"} - scopes
+    if missing:
+        err(f"account-svc defaultClientScopes lacks {sorted(missing)}: the Keycloak admin API answers 401 without kc-admin-api")
+    else:
+        print("account-svc has the kc-admin-api scope for the Keycloak admin API")
+
+# ---- cross-check 5b: every new user gets USER without the registering service doing anything: it is a composite of the realm's
+# default role (the same holds for service accounts, which is why a service tells them apart by "internal", see SERVICE-SPEC section 4)
+default_role = next((r for r in realm["roles"]["realm"] if r["name"] == realm["defaultRole"]["name"]), None)
+if default_role is None or "USER" not in default_role.get("composites", {}).get("realm", []):
+    err("the default role of the realm does not include USER: a user created by a service (registration) would have no role")
+else:
+    print("default role of the realm includes USER")
+
+# ---- cross-check 6: the account.proto User.locale comment and i18n README agree on the locale set
 proto = read("contracts/proto/account/v1/account.proto")
 if '"en", "de" or "es"' not in proto:
     err("account.proto locale comment out of date")

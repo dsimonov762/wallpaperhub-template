@@ -99,7 +99,8 @@
         "composites": {
           "realm": [
             "offline_access",
-            "uma_authorization"
+            "uma_authorization",
+            "USER"
           ],
           "client": {
             "account": [
@@ -268,7 +269,7 @@
     {
       "clientId": "account-svc",
       "name": "account-service",
-      "description": "Calls the Keycloak admin API to create users (see realm-management roles on its service account)",
+      "description": "Calls the Keycloak admin API to create users (see realm-management roles on its service account; the kc-admin-api scope is required since Keycloak 26.8.2)",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
@@ -280,6 +281,7 @@
       "directAccessGrantsEnabled": false,
       "bearerOnly": false,
       "fullScopeAllowed": true,
+      "defaultClientScopes": ["basic", "acr", "profile", "email", "roles", "web-origins", "kc-admin-api"],
       "protocolMappers": []
     },
     {
