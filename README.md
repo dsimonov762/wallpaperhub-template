@@ -193,7 +193,7 @@ sequenceDiagram
 
 ### 4.2 Avatar change and denormalization
 
-`PUT /users/me/avatar {assetId}` first verifies the asset with media-service (REST `GET /media/{id}` with the caller's own token forwarded, so media applies its owner check): it must exist, belong to the caller, have purpose `AVATAR` (`BANNER` for the banner) and not be `REJECTED`, otherwise `404 media.asset-not-found`, `403 media.asset-not-owned` or `409 media.asset-purpose-mismatch` / `media.asset-rejected`; with media-service down the answer is `503` and nothing changes. Then it updates the profile (the asset id and the URL of the largest variant, `avatar_url`, which is `NULL` while media still processes the asset) and writes a `profile-updated` outbox event in the same transaction. Catalog consumes it and updates the denormalized author snapshot across many wallpapers with a Mongo `bulkWrite`.
+`PUT /users/me/avatar {assetId}` first verifies the asset with media-service (REST `GET /media/{id}` with the caller's own token forwarded, so media applies its owner check): it must exist, belong to the caller, have purpose `AVATAR` (`BANNER` for the banner) and not be `REJECTED`, otherwise `404 media.asset-not-found`, `403 media.asset-not-owned` or `409 media.asset-purpose-mismatch` / `media.asset-rejected`; with media-service down the answer is `503` and nothing changes. Then it updates the profile (the asset id and the URL of the largest variant, `avatar_url`, which is `NULL` while media still processes the asset) and writes a `profile-updated` outbox event in the same transaction. Catalog consumes it and updates the denormalized author snapshot across many wallpapers with a Mongo `bulkWrite`. When media finishes after the link was made, account learns the URL from the event: it consumes `media.asset.processed` (purpose `AVATAR` or `BANNER`) and, only if that asset is still the one the user has linked, stores the URL of the largest variant and writes a new `profile-updated` event; `media.asset.rejected` removes a link that has no URL yet ([ADR 0024](docs/adr/0024-account-learns-the-image-url-from-media-events.md)).
 
 ### 4.3 Transactional outbox (account-service)
 
@@ -396,8 +396,8 @@ Subject naming is `TopicNameStrategy`, compatibility is `BACKWARD`, and the mess
 | `account.user.registered.v1` | account (outbox) | notification |
 | `account.user.profile-updated.v1` | account (outbox) | catalog |
 | `account.user.deleted.v1` | account (outbox) | catalog, media, notification |
-| `media.asset.processed.v1` | media | catalog, notification |
-| `media.asset.rejected.v1` | media | notification |
+| `media.asset.processed.v1` | media | account, catalog, notification |
+| `media.asset.rejected.v1` | media | account, notification |
 | `catalog.wallpaper.published.v1` | catalog | notification |
 | `catalog.wallpaper.moderated.v1` | catalog | notification |
 
