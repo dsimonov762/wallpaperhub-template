@@ -431,7 +431,7 @@ services:
 
   # Catches every email. SMTP on 1025, web UI on 8025.
   mailpit:
-    image: axllent/mailpit:v1.33.1
+    image: axllent/mailpit:v1.34.1
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 128m
@@ -630,7 +630,7 @@ services:
   # -------------------------------------------------------------------------
   # Topics, messages (Avro decoded through the Schema Registry), consumer groups, schemas.
   kafka-ui:
-    image: ${KAFKA_UI_IMAGE:-ghcr.io/kafbat/kafka-ui:v1.5.0}
+    image: ${KAFKA_UI_IMAGE:-ghcr.io/kafbat/kafka-ui:v1.5.1}
     profiles: [tools]
     restart: unless-stopped
     mem_limit: 512m
@@ -650,7 +650,7 @@ services:
   # The three Postgres databases (account, media, keycloak). Log in with System = PostgreSQL: make up-tools prints links with
   # the server, user and database filled in; the password is the one of infra/.env (default: same as the user name).
   adminer:
-    image: ${ADMINER_IMAGE:-adminer:6.3.0}
+    image: ${ADMINER_IMAGE:-adminer:6.3.1}
     profiles: [tools]
     restart: unless-stopped
     mem_limit: 96m
