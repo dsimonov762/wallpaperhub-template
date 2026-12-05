@@ -24,7 +24,7 @@ TIMEOUT="${K8S_TIMEOUT:-420s}"
 CHART=deploy/helm/service
 COMPOSE=(docker compose --project-directory infra -f infra/docker-compose.yml)
 # renovate: datasource=docker depName=busybox
-busybox_version=1.37.0
+busybox_version=1.38.0
 
 say()  { printf '%s\n' "$*"; }
 die()  { printf 'k8s: %s\n' "$*" >&2; exit 1; }
