@@ -78,6 +78,7 @@ Full validation: signature against the cached JWKS (refetch on an unknown `kid`,
 of bad `kid`s cannot hammer Keycloak), `iss` equal to `OIDC_ISSUER_URI`, `aud`, `exp` and `nbf` with 30 s clock skew,
 and `typ` `Bearer`. Claims used: `sub`, `email`, `locale`, `realm_access.roles`, `scope`.
 Roles `USER`, `MODERATOR`, `ADMIN` for people, `internal` for service accounts. Ownership checks belong to the service.
+`USER` is part of the realm's default role, so every user has it from the moment it is created (a registration needs no extra call) and so do service accounts: tell a service caller from a person by `internal`, never by the absence of `USER`.
 Never trust `X-User-*` style headers: the gateway removes them, and a service must not read them.
 
 ## 5. Errors

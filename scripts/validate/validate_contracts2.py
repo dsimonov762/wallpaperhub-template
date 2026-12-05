@@ -312,6 +312,14 @@ else:
     else:
         print("account-svc has the kc-admin-api scope for the Keycloak admin API")
 
+# ---- cross-check 5b: every new user gets USER without the registering service doing anything: it is a composite of the realm's
+# default role (the same holds for service accounts, which is why a service tells them apart by "internal", see SERVICE-SPEC section 4)
+default_role = next((r for r in realm["roles"]["realm"] if r["name"] == realm["defaultRole"]["name"]), None)
+if default_role is None or "USER" not in default_role.get("composites", {}).get("realm", []):
+    err("the default role of the realm does not include USER: a user created by a service (registration) would have no role")
+else:
+    print("default role of the realm includes USER")
+
 # ---- cross-check 6: the account.proto User.locale comment and i18n README agree on the locale set
 proto = read("contracts/proto/account/v1/account.proto")
 if '"en", "de" or "es"' not in proto:
