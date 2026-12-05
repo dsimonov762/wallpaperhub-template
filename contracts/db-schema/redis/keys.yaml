@@ -25,6 +25,15 @@ keys:
     invalidation: "on every profile write and on account.user.deleted.v1"
     origin: readme
 
+  - pattern: "dedup:account:{eventId}"
+    owner: account
+    instance: shared
+    type: string
+    value: "1"
+    ttl: "7 days"
+    notes: "Consumed-event dedupe for media.asset.processed.v1 and media.asset.rejected.v1 (SET NX EX)."
+    origin: added
+
   # ------------------------------------------------------------------ gateway and shared
   - pattern: "rl:{scope}:{key}"
     owner: gateway, all

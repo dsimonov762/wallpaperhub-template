@@ -66,6 +66,7 @@ that fit your system, and where you decide differently write a new record that s
 | [0021](0021-the-local-cluster-is-kind-with-the-infrastructure-left-in.md) | The local cluster is kind, with the infrastructure left in Compose | Accepted | 2026-11-23 |
 | [0022](0022-master-is-protected-by-a-ruleset-and-the-repository.md) | master is protected by a ruleset, and the repository settings are files applied by a script | Accepted | 2026-11-24 |
 | [0023](0023-service-repositories-one-per-language-and-framework-pinned.md) | Service repositories: one per language and framework, pinned to a template tag | Accepted | 2026-11-26 |
+| [0024](0024-account-learns-the-image-url-from-media-events.md) | Account learns the image URL from media events | Accepted | 2026-12-05 |
 
 <!-- adr-index:end -->
 
