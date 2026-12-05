@@ -173,7 +173,7 @@ services:
   # Cache, counters, locks, rate limits, idempotency keys, media job queue.
   # Ephemeral on purpose: losing it only costs cache warmth.
   redis:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.1-trixie
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 128m
@@ -188,7 +188,7 @@ services:
 
   # notification-service uses Redis as its PRIMARY database, so it gets AOF persistence.
   redis-notification:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.1-trixie
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 128m
@@ -358,7 +358,7 @@ services:
       start_period: 40s
 
   elasticsearch:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 1g
@@ -607,7 +607,7 @@ services:
 
   # Elasticsearch: index wallpapers-v1 + alias wallpapers
   catalog-search-init:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [schemas]
     restart: "no"
     depends_on:
@@ -760,7 +760,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-catalog-search:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [data]
     restart: "no"
     depends_on:
@@ -775,7 +775,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-redis:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.1-trixie
     profiles: [data]
     restart: "no"
     depends_on:
