@@ -93,6 +93,8 @@ for lang in en de es; do
       --variable "${lang}_not_found_detail=$(bundle $lang problem.not-found.detail)")
 done
 V+=(--variable "de_validation_title=$(bundle de problem.validation-failed.title)")
+UP_DE="$(bundle de validation.UnknownProperty)"; UP_DE="${UP_DE//\{field\}/conformance-unknown-field}"
+V+=(--variable "de_unknown_property_message=$UP_DE")
 
 echo "== conformance of $SVC: api $API_URL, management $MGMT_URL"
 if ! curl -fsS -o /dev/null --max-time 5 "$MGMT_URL/health/live" 2>/dev/null; then
@@ -103,7 +105,10 @@ say_hurl "A0-A4   authentication"              20-authentication.hurl "${V[@]}"
 say_hurl "E1-E6   error format, i18n, trace id" 30-errors.hurl "${V[@]}"
 if [ "$VALIDATION" = multipart ]; then
   say_hurl "E3      validation errors (multipart)" 31-validation-multipart.hurl "${V[@]}"
-else say_hurl "E3      validation errors (json)"    31-validation-json.hurl "${V[@]}"; fi
+else
+  say_hurl "E3      validation errors (json)"    31-validation-json.hurl "${V[@]}"
+  say_hurl "E7      unknown property in the body (json)" 32-validation-unknown-property.hurl "${V[@]}"
+fi
 
 # ---- logs --------------------------------------------------------------------------------------------------------------
 if [ "$NO_LOGS" = 1 ]; then SKIPS+=("L1-L3 (--no-logs)")

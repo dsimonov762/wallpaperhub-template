@@ -133,11 +133,13 @@ components:
       properties:
         field:
           type: string
-          description: Name of the offending body property or query parameter (`a.b` for nested ones).
+          description: |
+            Name of the offending body property or query parameter (`a.b` for nested ones, `items[0].c` inside arrays).
+            For `UnknownProperty` it is the name of the property that the request schema does not have.
           example: title
         code:
           type: string
-          enum: [NotNull, NotBlank, Size, MaxLength, Min, Max, Pattern, Email, MaxItems, OneOf, PasswordPolicy]
+          enum: [NotNull, NotBlank, Size, MaxLength, Min, Max, Pattern, Email, MaxItems, OneOf, PasswordPolicy, UnknownProperty]
           description: |
             Machine-readable rule. Each value has a message in `contracts/i18n` under `validation.<code>`.
           example: NotBlank
