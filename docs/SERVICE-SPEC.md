@@ -94,7 +94,8 @@ routing (unknown path, unsupported method, malformed JSON, oversize body). Shape
 - **E1** unknown path with a valid token: `404`, slug `not-found`, with `traceId`.
 - **E2** `traceId` is the 32-hex trace id of the request: the one in the incoming `traceparent` header, or a new one
   when there is none. Logs and traces of that request carry the same id, so a user can quote it.
-- **E3** a request with an invalid body: `400`, slug `validation-failed`, `errors[]` with `field`, `code`, `message`.
+- **E3** a request with an invalid body: `400`, slug `validation-failed`, `errors[]` with `field`, `code`, `message`. A property that
+  the request schema does not list (`additionalProperties: false`) makes the body invalid too, see E7.
 - **E4** localization: `Accept-Language` picks `en` (default), `de` or `es` by its first tag. `title`, `detail` and
   `errors[].message` come from the bundle `contracts/i18n/messages.<lang>.json`; the response has `Content-Language`.
 - **E5** pagination: `size` above 100 is rejected with `400` and code `pagination.size-too-large`, never clamped.
@@ -103,6 +104,11 @@ routing (unknown path, unsupported method, malformed JSON, oversize body). Shape
   of `A-Z a-z 0-9 . _ : -`. Anything else (a space, a control character, a folded header line) is ignored and a new id is generated, because
   a value that a client chose must never reach a response header unchecked (HTTP response splitting; CodeQL flags exactly this). The same
   holds for every other request value that you copy into a header. The suite checks the echo; it does not yet send a malformed id.
+- **E7** a JSON body with a property that the request schema does not list (`additionalProperties: false`) is refused like any other
+  invalid body (E3): `400`, slug `validation-failed`, and `errors[]` has an entry with the property's name as `field` (`a.b` or `items[0].c`
+  when it is nested) and code `UnknownProperty`, message `validation.UnknownProperty`. A service may stop at the first unknown property and may
+  report it together with other errors. A name longer than 100 characters is cut to 100, and the value of the property never appears in the
+  response or in the logs (L3). Only creates that take JSON are checked; a multipart create has no schema for its parts.
 - Never leak internals: no stack traces, SQL, hostnames or class names in `detail`.
 
 ## 6. Logs
