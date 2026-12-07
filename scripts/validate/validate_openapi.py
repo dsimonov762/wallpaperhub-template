@@ -273,10 +273,10 @@ for c in sorted(used_codes):
         err(f"error code {c} has no i18n key error.{c} (used by {all_codes.get(c, ['common examples'])[:2]})")
     if not re.fullmatch(r"[a-z]+(\.[a-z0-9-]+)+", c):
         err(f"error code {c} does not match the Problem.code pattern")
-fe = set(DOCS["common"]["components"]["schemas"]["FieldError"]["properties"]["code"]["enum"])
+fe = set(DOCS["common"]["components"]["schemas"]["FieldError"]["properties"]["code"]["x-extensible-enum"])
 vk = {k.split(".", 1)[1] for k in EN if k.startswith("validation.")}
 if fe != vk:
-    err(f"FieldError.code enum {sorted(fe)} != i18n validation.* {sorted(vk)}")
+    err(f"FieldError.code x-extensible-enum {sorted(fe)} != i18n validation.* {sorted(vk)}")
 loc = set(DOCS["common"]["components"]["schemas"]["Locale"]["enum"])
 if loc != set(I18N):
     err(f"Locale enum {loc} != i18n languages {set(I18N)}")
