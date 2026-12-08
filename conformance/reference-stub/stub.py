@@ -231,13 +231,11 @@ class Api(BaseHTTPRequestHandler):
                 except ValueError:
                     body = {}
                 missing = [f for f in required if not str(body.get(f, "")).strip()]
-                if "E7" not in BREAK:   # E7: like a strict JSON mapper, stop at the first property that the schema does not list; the value is not echoed
+                if "E7" not in BREAK:   # E7: a property that the schema does not list is named, its value is not echoed
                     for name in body:
                         if name not in required and name not in OPTIONAL:
                             name = str(name)[:100]
                             errors.append({"field": name, "code": "UnknownProperty", "message": tr(lang, "validation.UnknownProperty", field=name)})
-                            missing = []
-                            break
             else:  # multipart: only look for the part names
                 missing = [f for f in required if f'name="{f}"'.encode() not in raw]
             for f in missing:
