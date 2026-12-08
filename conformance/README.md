@@ -17,6 +17,7 @@ make conformance SVC=catalog ARGS="--lifecycle"        # also C1 and S1 (this st
 | A0-A4 | no token, garbage, tampered signature, wrong audience are 401; a good token is not | `http/20-authentication.hurl` |
 | E1-E6 | problem+json, de/es/en texts from `contracts/i18n`, `traceId`, `X-Request-Id`, page size > 100 refused | `http/30-errors.hurl` |
 | E3, L3 | validation errors with field list (JSON or multipart create) | `http/31-validation-*.hurl` |
+| E7 | an unknown property of a JSON body is named in `errors[]` with code `UnknownProperty` (not for multipart creates) | `http/32-validation-unknown-property.hurl` |
 | L1-L3 | stdout is JSON with the required fields, carries the request's trace id, contains no secrets | `checks/logs.py` |
 | T1-T3 | the request shows up in Tempo, Loki and Prometheus | `checks/telemetry.py` (needs `make up-obs`) |
 | C1, S1 | fail fast on missing config, clean exit within 30 s of SIGTERM | `checks/lifecycle.sh` (opt-in) |
@@ -42,7 +43,7 @@ Exit code: 0 all executed checks passed, 1 a check failed, 2 the suite could not
 
 `reference-stub/stub.py` is a ~260 line Python program that satisfies the spec for any of the four services
 (`OTEL_SERVICE_NAME`, `OIDC_*`, `HTTP_PORT`, `MGMT_PORT`). It is how the suite itself is tested: `BREAK=<ids>` makes
-it violate chosen checks (`M4 A3 A4 E2 E4 E5 E6 L1 L2 L3 T C1 S1`) and the matching check must fail. It is not a
+it violate chosen checks (`M4 A3 A4 E2 E4 E5 E6 E7 L1 L2 L3 T C1 S1`) and the matching check must fail. It is not a
 template for your service: it implements none of the domain.
 
 ```

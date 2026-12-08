@@ -66,6 +66,7 @@
   "validation.MaxItems": "El campo {field} admite como máximo {max} elementos.",
   "validation.OneOf": "El campo {field} debe ser uno de los siguientes valores: {allowed}.",
   "validation.PasswordPolicy": "El campo {field} debe tener al menos {min} caracteres y no puede coincidir con el nombre de usuario.",
+  "validation.UnknownProperty": "El campo {field} no es un campo conocido.",
   "error.user.not-found": "Usuario no encontrado.",
   "error.user.username-taken": "El nombre de usuario {username} ya está en uso.",
   "error.user.email-taken": "Ya existe una cuenta con este correo electrónico.",
