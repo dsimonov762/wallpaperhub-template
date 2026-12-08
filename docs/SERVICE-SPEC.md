@@ -106,8 +106,9 @@ routing (unknown path, unsupported method, malformed JSON, oversize body). Shape
   holds for every other request value that you copy into a header. The suite checks the echo; it does not yet send a malformed id.
 - **E7** a JSON body with a property that the request schema does not list (`additionalProperties: false`) is refused like any other
   invalid body (E3): `400`, slug `validation-failed`, and `errors[]` has an entry with the property's name as `field` (`a.b` or `items[0].c`
-  when it is nested) and code `UnknownProperty`, message `validation.UnknownProperty`. A service may stop at the first unknown property and may
-  report it together with other errors. A name longer than 100 characters is cut to 100, and the value of the property never appears in the
+  when it is nested) and code `UnknownProperty`, message `validation.UnknownProperty`. A service may stop at the first unknown property or report it
+  together with other errors; the unknown properties come first (the body is refused when it is read, before its values are validated),
+  so `errors[0]` is the entry. A name longer than 100 characters is cut to 100, and the value of the property never appears in the
   response or in the logs (L3). Only creates that take JSON are checked; a multipart create has no schema for its parts.
 - Never leak internals: no stack traces, SQL, hostnames or class names in `detail`.
 
