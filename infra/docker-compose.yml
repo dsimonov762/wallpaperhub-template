@@ -292,7 +292,7 @@ services:
 
   # Registers contracts/avro/<topic>.avsc as subject <topic>-value
   schema-registry-init:
-    image: alpine:3.24.4
+    image: alpine:3.25.0
     profiles: [infra]
     restart: "no"
     depends_on:

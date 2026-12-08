@@ -1,6 +1,6 @@
 # Pinned contract tooling (Spectral, buf, openapi-typescript, tsc) so nobody installs Node for it.
 # Built and run by scripts/ct.sh. Build context: tools/contract-tools (package.json + package-lock.json).
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 RUN apk add --no-cache nodejs npm
 WORKDIR /opt/contract-tools
 COPY package.json package-lock.json ./
