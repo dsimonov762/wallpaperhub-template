@@ -58,6 +58,7 @@ neg A3 "FAIL A0-A4"
 neg E2 "FAIL E1-E6"
 neg L2 "FAIL L2"
 neg L3 "FAIL L3"
+neg E7 "FAIL E7"
 
 echo; if [ $fails -eq 0 ]; then echo "conformance self-test: ok"; else echo "conformance self-test: $fails failure(s)"; fi
 exit $((fails > 0))
