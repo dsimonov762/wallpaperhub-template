@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-RENOVATE_VERSION="${RENOVATE_VERSION:-44.255.0}"
+RENOVATE_VERSION="${RENOVATE_VERSION:-44.264.1}"
 
 # Renovate 44 needs Node 24.11+ (or 26.13+). Older Node: use the container instead.
 node_ok() {
