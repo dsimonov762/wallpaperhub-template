@@ -9,7 +9,7 @@ fail), and to let you try the suite and `make host` before your own service exis
     OIDC_JWKS_URI=http://localhost:8180/realms/wallpaperhub/protocol/openid-connect/certs  python3 stub.py
 
 Environment: HTTP_PORT (8080), MGMT_PORT (8081), BIND_HOST (0.0.0.0), I18N_DIR (../../contracts/i18n), LOG_LEVEL, the
-variables of the spec, and BREAK=<ids> (comma separated) to violate checks on purpose: M4 A3 A4 E2 E4 E5 E6 L1 L2 L3
+variables of the spec, and BREAK=<ids> (comma separated) to violate checks on purpose: M4 A3 A4 E2 E4 E5 E6 E7 L1 L2 L3
 C1 S1 T."""
 import json, logging, os, re, signal, sys, threading, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,6 +33,9 @@ HTTP_PORT, MGMT_PORT = int(os.environ.get("HTTP_PORT", 8080)), int(os.environ.ge
 BIND = os.environ.get("BIND_HOST", "0.0.0.0")
 I18N = os.environ.get("I18N_DIR", os.path.join(HERE, "..", "..", "contracts", "i18n"))
 BUNDLES = {l: json.load(open(os.path.join(I18N, f"messages.{l}.json"), encoding="utf-8")) for l in ("en", "de", "es")}
+
+# Optional properties of each persona's JSON create (E7 needs to tell a known property from an unknown one)
+OPTIONAL = {"account-service": ["displayName", "locale"], "catalog-service": ["description", "tags", "category"], "notification-service": ["title", "body"]}.get(SERVICE, [])
 
 # What this stub pretends to be, per service: (public POST, list GET, create POST and its kind, required fields)
 PERSONA = {
@@ -228,6 +231,13 @@ class Api(BaseHTTPRequestHandler):
                 except ValueError:
                     body = {}
                 missing = [f for f in required if not str(body.get(f, "")).strip()]
+                if "E7" not in BREAK:   # E7: like a strict JSON mapper, stop at the first property that the schema does not list; the value is not echoed
+                    for name in body:
+                        if name not in required and name not in OPTIONAL:
+                            name = str(name)[:100]
+                            errors.append({"field": name, "code": "UnknownProperty", "message": tr(lang, "validation.UnknownProperty", field=name)})
+                            missing = []
+                            break
             else:  # multipart: only look for the part names
                 missing = [f for f in required if f'name="{f}"'.encode() not in raw]
             for f in missing:

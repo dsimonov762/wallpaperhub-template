@@ -54,6 +54,7 @@ Schema constraints double as the validation rules, and a failed constraint is re
 | `maxItems` | `MaxItems` |
 | `enum` | `OneOf` |
 | password rules | `PasswordPolicy` |
+| `additionalProperties: false` and a property the schema does not list | `UnknownProperty` (`field` is the property's name) |
 
 ## Out of scope
 
