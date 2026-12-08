@@ -133,17 +133,13 @@ components:
       properties:
         field:
           type: string
-          description: |
-            Name of the offending body property or query parameter (`a.b` for nested ones, `items[0].c` inside arrays).
-            For `UnknownProperty` it is the name of the property that the request schema does not have.
+          description: Name of the offending body property or query parameter (`a.b` for nested ones).
           example: title
         code:
           type: string
-          x-extensible-enum: [NotNull, NotBlank, Size, MaxLength, Min, Max, Pattern, Email, MaxItems, OneOf, PasswordPolicy, UnknownProperty]
+          enum: [NotNull, NotBlank, Size, MaxLength, Min, Max, Pattern, Email, MaxItems, OneOf, PasswordPolicy]
           description: |
             Machine-readable rule. Each value has a message in `contracts/i18n` under `validation.<code>`.
-            The list grows (`x-extensible-enum`: adding a value is not a breaking change, oasdiff treats it as additive),
-            so a client shows `message` for a code it does not know and must not fail on it.
           example: NotBlank
         message:
           type: string
