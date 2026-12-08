@@ -84,7 +84,7 @@ jobs:
         run: make k8s-check
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v4.3.2
+          version: v4.3.3
       - name: Install kubeconform
         run: scripts/ci/install-kubeconform.sh
       - name: Helm chart - helm lint --strict, helm template and kubeconform for every values file
@@ -201,7 +201,7 @@ jobs:
           python-version: "3.15.2"
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v4.3.2
+          version: v4.3.3
       # Only the kind binary: the cluster is created by scripts/k8s.sh from deploy/kind/kind-config.yaml (the same way as on a laptop).
       - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
