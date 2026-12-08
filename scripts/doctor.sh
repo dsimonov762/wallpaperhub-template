@@ -30,11 +30,11 @@ else
   elif [ "$mem_mb" -ge 7000 ]; then ok "Docker has ${mem_gb} GB: enough for make up-mocks, make up and make up-obs. make up-apps (~8 GB) is tight and infra + observability + apps (~9.3 GB) will swap: use memory=10GB in %UserProfile%\\.wslconfig ([wsl2]) for those"
   elif [ "$mem_mb" -ge 5500 ]; then warn "Docker has ${mem_gb} GB: fine for make up-mocks (~2 GB) and make up (~5 GB, give it swap=4GB); make up-obs (~6.5 GB) will swap and feel slow. Set memory in %UserProfile%\\.wslconfig ([wsl2]) and run 'wsl --shutdown'"
   else fail "Docker has only ${mem_gb} GB. Set memory=6GB or more (plus swap=4GB) in %UserProfile%\\.wslconfig ([wsl2]) and run 'wsl --shutdown'"; fi
-  if docker image inspect alpine:3.24.4 >/dev/null 2>&1; then
-    mm="$(docker run --rm --privileged alpine:3.24.4 sysctl -n vm.max_map_count 2>/dev/null)"
+  if docker image inspect alpine:3.25.0 >/dev/null 2>&1; then
+    mm="$(docker run --rm --privileged alpine:3.25.0 sysctl -n vm.max_map_count 2>/dev/null)"
     if [ "${mm:-0}" -ge 262144 ]; then ok "vm.max_map_count=$mm (Elasticsearch needs 262144)"
     else fail "vm.max_map_count=${mm:-?} < 262144: Elasticsearch will crash-loop. Fix:  wsl -d docker-desktop sysctl -w vm.max_map_count=262144  (persist it in .wslconfig: kernelCommandLine = \"sysctl.vm.max_map_count=262144\")"; fi
-  else warn "alpine:3.24.4 not present, skipped the vm.max_map_count check"; fi
+  else warn "alpine:3.25.0 not present, skipped the vm.max_map_count check"; fi
 fi
 
 echo "Repository"
