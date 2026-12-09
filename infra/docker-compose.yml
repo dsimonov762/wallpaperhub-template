@@ -151,7 +151,7 @@ services:
       retries: 20
 
   mongo:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 512m
@@ -173,7 +173,7 @@ services:
   # Cache, counters, locks, rate limits, idempotency keys, media job queue.
   # Ephemeral on purpose: losing it only costs cache warmth.
   redis:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.2-trixie
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 128m
@@ -188,7 +188,7 @@ services:
 
   # notification-service uses Redis as its PRIMARY database, so it gets AOF persistence.
   redis-notification:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.2-trixie
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 128m
@@ -358,7 +358,7 @@ services:
       start_period: 40s
 
   elasticsearch:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 1g
@@ -388,7 +388,7 @@ services:
   #   API      http://localhost:9000
   #   Console  http://localhost:9001
   s3:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     profiles: [infra]
     restart: unless-stopped
     mem_limit: 384m
@@ -411,7 +411,7 @@ services:
   # Buckets, anonymous read on the public one, and a least-privilege-ish service user for media-service.
   # Uses the mcli client bundled in the (non-distroless) silo image.
   s3-init:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     profiles: [infra]
     restart: "no"
     depends_on:
@@ -591,7 +591,7 @@ services:
 
   # MongoDB: catalog collections with their $jsonSchema validators and indexes
   catalog-db-init:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     profiles: [schemas]
     restart: "no"
     depends_on:
@@ -607,7 +607,7 @@ services:
 
   # Elasticsearch: index wallpapers-v1 + alias wallpapers
   catalog-search-init:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [schemas]
     restart: "no"
     depends_on:
@@ -744,7 +744,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-catalog-db:
-    image: mongo:9.0.8
+    image: mongo:9.0.9
     profiles: [data]
     restart: "no"
     depends_on:
@@ -760,7 +760,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-catalog-search:
-    image: elasticsearch:9.5.5
+    image: elasticsearch:9.5.7
     profiles: [data]
     restart: "no"
     depends_on:
@@ -775,7 +775,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-redis:
-    image: redis:8.10.3-trixie
+    image: redis:8.12.2-trixie
     profiles: [data]
     restart: "no"
     depends_on:
@@ -791,7 +791,7 @@ services:
       - ../seed/out:/seed/out:ro
 
   data-s3:
-    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-12-07T07-00-00Z
     profiles: [data]
     restart: "no"
     depends_on:
