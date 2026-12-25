@@ -14,6 +14,7 @@ probes:
   - name: notifications
     request: GET /api/v1/notifications
     expect: [200]
+    expect_during: [503]   # redis-notification is the primary database of notification (ADR 0007), not a cache
     max_ms_during: 4000
 watch:
   - "cache_hit_ratio drops to 0 while it lasts (Business and async dashboard)"
