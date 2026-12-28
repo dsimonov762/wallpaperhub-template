@@ -18,13 +18,27 @@ if [ "${#missing[@]}" -gt 0 ]; then
   echo "k8s-lint: ${missing[*]} not installed. helm: https://helm.sh/docs/intro/install/   kubeconform: scripts/ci/install-kubeconform.sh ~/.local/bin" >&2; exit 1
 fi
 
+# kubeconform downloads its schemas from raw.githubusercontent.com. Keep them for the whole run (one download per kind, not one
+# per values file) and try again when a download fails, so that a network blip does not fail the lint.
+cache="$(mktemp -d)"; trap 'rm -rf "$cache"' EXIT
+validate() {  # the manifests come on stdin
+  local manifests res rc try
+  manifests="$(cat)"
+  for try in 1 2 3 4; do
+    res="$(printf '%s\n' "$manifests" | kubeconform -strict -summary -cache "$cache" -kubernetes-version "$K8S_VERSION" - 2>&1)"; rc=$?
+    { [ "$try" -lt 4 ] && [[ "$res" == *"failed downloading schema"* ]]; } || break
+    sleep $((try * 5))
+  done
+  printf '%s\n' "$res"; return "$rc"
+}
+
 fail=0; n=0
 for f in deploy/helm/values/*/*.yaml "$CHART"/ci/*.yaml; do
   n=$((n+1))
   out="$(helm lint "$CHART" --strict -f "$f" 2>&1)" || { echo "FAIL helm lint -f $f"; echo "$out" | sed 's/^/     /'; fail=1; continue; }
   # --api-versions is not needed: the chart uses only the core groups, policy/v1, autoscaling/v2 and networking.k8s.io/v1
   rendered="$(helm template rel "$CHART" -f "$f" --namespace wallpaperhub 2>&1)" || { echo "FAIL helm template -f $f"; echo "$rendered" | sed 's/^/     /'; fail=1; continue; }
-  if res="$(printf '%s\n' "$rendered" | kubeconform -strict -summary -kubernetes-version "$K8S_VERSION" - 2>&1)"; then
+  if res="$(printf '%s\n' "$rendered" | validate)"; then
     echo "  ok  $f  ($(printf '%s\n' "$res" | tail -1 | sed -E 's/.*Valid: ([0-9]+),.*/\1 resources valid/'))"
   else echo "FAIL kubeconform -f $f"; echo "$res" | sed 's/^/     /'; fail=1; fi
 done
